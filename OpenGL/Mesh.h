@@ -26,7 +26,7 @@ void subdivide(const glm::vec3& v0, const glm::vec3& v1, const glm::vec3& v2,
             glm::vec3 n1 = glm::normalize(v1);
             glm::vec3 n2 = glm::normalize(v2);
 
-            buffer.push_back(v0.x); buffer.push_back(v0.y), buffer.push_back(v0.z);
+            buffer.push_back(v0.x); buffer.push_back(v0.y); buffer.push_back(v0.z);
             buffer.push_back(n0.x); buffer.push_back(n0.y); buffer.push_back(n0.z);
 
             buffer.push_back(v1.x); buffer.push_back(v1.y); buffer.push_back(v1.z);
@@ -114,13 +114,14 @@ Mesh createSphere(float R, int depth) {
     return mesh;
 }
 
+//probably a good idea to have user define tex-coords one day, but not today
 Mesh createTriangle(const glm::vec3& v0, const glm::vec3& v1, const glm::vec3& v2) {
     glm::vec3 n = glm::normalize(glm::cross(v1 - v0, v2 - v0));
 
     std::vector<float> vertices = {
-        v0.x, v0.y, v0.z,  n.x, n.y, n.z,
-        v1.x, v1.y, v1.z,  n.x, n.y, n.z,
-        v2.x, v2.y, v2.z,  n.x, n.y, n.z
+        v0.x, v0.y, v0.z,  n.x, n.y, n.z,   0.0f, 0.0f,
+        v1.x, v1.y, v1.z,  n.x, n.y, n.z,   1.0f, 0.0f,
+        v2.x, v2.y, v2.z,  n.x, n.y, n.z,   0.5f, 1.0f
     };
 
     Mesh mesh;
@@ -134,10 +135,61 @@ Mesh createTriangle(const glm::vec3& v0, const glm::vec3& v1, const glm::vec3& v
     glBindVertexArray(mesh.VAO);
 
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (void*)0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(GLfloat), (void*)0);
 
     glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
+
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(GLfloat), (void*)(6 * sizeof(GLfloat)));
+
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    return mesh;
+}
+
+Mesh createSquare(const glm::vec3& bottomCorner, const glm::vec3 topCorner) {
+    glm::vec3 topLeft, bottomLeft, bottomRight, topRight;
+
+    bottomLeft = bottomCorner;
+    topRight = topCorner;
+    topLeft = glm::vec3(bottomCorner.x, topCorner.y, topCorner.z);
+    bottomRight = glm::vec3(topCorner.x, bottomCorner.y, bottomCorner.z);
+
+    glm::vec3 edge1 = bottomRight - bottomLeft;
+    glm::vec3 edge2 = topLeft - bottomLeft;
+
+    glm::vec3 n = glm::normalize(glm::cross(edge1, edge2));
+
+    std::vector<float> vertices = {
+        bottomLeft.x, bottomLeft.y, bottomLeft.z,    n.x, n.y, n.z,   0.0f, 0.0f,
+        bottomRight.x, bottomRight.y, bottomRight.z, n.x, n.y, n.z,   1.0f, 0.0f,
+        topRight.x, topRight.y, topRight.z,          n.x, n.y, n.z,   1.0f, 1.0f,
+
+        bottomLeft.x, bottomLeft.y, bottomLeft.z,    n.x, n.y, n.z,   0.0f, 0.0f,
+        topRight.x, topRight.y, topRight.z,          n.x, n.y, n.z,   1.0f, 1.0f,
+        topLeft.x, topLeft.y, topLeft.z,             n.x, n.y, n.z,   0.0f, 1.0f
+    };
+
+    Mesh mesh;
+    mesh.vertexCount = 6;
+
+    glGenVertexArrays(1, &mesh.VAO);
+    glBindVertexArray(mesh.VAO);
+
+    glGenBuffers(1, &mesh.VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, mesh.VBO);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(GLfloat), (void*)0);
+
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
+
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(GLfloat), (void*)(6 * sizeof(GLfloat)));
 
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);

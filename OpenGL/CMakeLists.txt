@@ -26,6 +26,7 @@ else()
 endif()
 
 target_compile_definitions(glfwExample PRIVATE SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/Shaders/")
+target_compile_definitions(glfwExample PRIVATE TEXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/Textures/")
 
 target_link_libraries (glfwExample PRIVATE PNG::PNG)
 target_link_libraries (glfwExample PRIVATE ZLIB::ZLIB)
@@ -55,6 +56,7 @@ else()
 endif()
 
 target_compile_definitions(main PRIVATE SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/Shaders/")
+target_compile_definitions(main PRIVATE TEXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/Textures/")
 
 target_link_libraries (main PRIVATE PNG::PNG)
 target_link_libraries (main PRIVATE ZLIB::ZLIB)

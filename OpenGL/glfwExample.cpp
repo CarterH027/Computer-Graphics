@@ -5,6 +5,8 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 
+#include "png++/png.hpp"
+
 #define GLM_FORCE_RADIANS
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
@@ -187,9 +189,63 @@ int main(void)
     glm::vec3 specCoeff(1.0f, 1.0f, 1.0f);
     glm::float32 phongExp(64.0f);
 
-    Mesh sphere = createSphere(1.0f, 0);
+    //Mesh sphere = createSphere(1.0f, 0);
 
+    //Mesh square = createSquare(glm::vec3(-3.0f, 0.0f, -2.0f), glm::vec3(3.0f, 6.0f, -2.0f));
 
+    glm::vec3 s1_botLeft(-1.0f, -0.5f, -1.0f);
+    glm::vec3 s1_topRight(0.0f, 0.5f, -1.0f);
+    glm::vec3 s1_topLeft(s1_botLeft.x, s1_topRight.y,   s1_botLeft.z);
+    glm::vec3 s1_botRight(s1_topRight.x,   s1_botLeft.y, s1_botLeft.z);
+
+    glm::vec3 s1_n = glm::normalize(glm::cross(s1_botRight - s1_botLeft, s1_topLeft - s1_botLeft));
+
+    glm::vec3 s2_botLeft(0.1f, -0.5f, -1.0f);
+    glm::vec3 s2_topRight(1.1f,  0.5f, -1.0f);
+    glm::vec3 s2_topLeft(s2_botLeft.x, s2_topRight.y,   s2_botLeft.z);
+    glm::vec3 s2_botRight(s2_topRight.x,   s2_botLeft.y, s2_botLeft.z);
+    
+    glm::vec3 s2_n = glm::normalize(glm::cross(s2_botRight - s2_botLeft, s2_topLeft - s2_botLeft));
+
+    std::vector<float> vertices = {
+        // Square 1
+        s1_botLeft.x,  s1_botLeft.y,  s1_botLeft.z,   s1_n.x, s1_n.y, s1_n.z,   0.0f, 0.0f,
+        s1_botRight.x, s1_botRight.y, s1_botRight.z,  s1_n.x, s1_n.y, s1_n.z,   0.5f, 0.0f,
+        s1_topRight.x,    s1_topRight.y,    s1_topRight.z,     s1_n.x, s1_n.y, s1_n.z,   0.5f, 0.5f,
+
+        s1_botLeft.x,  s1_botLeft.y,  s1_botLeft.z,   s1_n.x, s1_n.y, s1_n.z,   0.0f, 0.0f,
+        s1_topRight.x,    s1_topRight.y,    s1_topRight.z,     s1_n.x, s1_n.y, s1_n.z,   0.5f, 0.5f,
+        s1_topLeft.x,     s1_topLeft.y,     s1_topLeft.z,      s1_n.x, s1_n.y, s1_n.z,   0.0f, 0.5f,
+
+        // Square 2
+        s2_botLeft.x,  s2_botLeft.y,  s2_botLeft.z,   s2_n.x, s2_n.y, s2_n.z,   0.5f, 0.5f,
+        s2_botRight.x, s2_botRight.y, s2_botRight.z,  s2_n.x, s2_n.y, s2_n.z,   1.0f, 0.5f,
+        s2_topRight.x,    s2_topRight.y,    s2_topRight.z,     s2_n.x, s2_n.y, s2_n.z,   1.0f, 1.0f,
+
+        s2_botLeft.x,  s2_botLeft.y,  s2_botLeft.z,   s2_n.x, s2_n.y, s2_n.z,   0.5f, 0.5f,
+        s2_topRight.x,    s2_topRight.y,    s2_topRight.z,     s2_n.x, s2_n.y, s2_n.z,   1.0f, 1.0f,
+        s2_topLeft.x,     s2_topLeft.y,     s2_topLeft.z,      s2_n.x, s2_n.y, s2_n.z,   0.5f, 1.0f
+    };
+
+    unsigned int VAO, VBO;
+    glGenVertexArrays(1, &VAO);
+    glBindVertexArray(VAO);
+
+    glGenBuffers(1, &VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(GLfloat), (void*)0);
+
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
+
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(GLfloat), (void*)(6 * sizeof(GLfloat)));
+
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
     //Light
     glm::vec4 lightPosWorld(1.0f, 2.0f, 1.0f, 1.0f);
     glm::vec3 lightIntensity(1.0f, 1.0f, 1.0f);
@@ -201,11 +257,13 @@ int main(void)
     std::string blinnPhongPath = std::string(SHADER_DIR) + "fragmentShader_BlinnPhong.glsl";
     std::string normalPath = std::string(SHADER_DIR) + "fragmentShader_Normal.glsl";
     std::string vertexPath_withMatrices = std::string(SHADER_DIR) + "vertexShader_PrepForPerFragment.glsl";
+    std::string texturedPhong = std::string(SHADER_DIR) + "fragmentShader_BlinnPhong-Texture.glsl";
 
     shader.addShader(vertexPath_withMatrices, sivelab::GLSLObject::VERTEX_SHADER);
     //shader.addShader( lambertianPath, sivelab::GLSLObject::FRAGMENT_SHADER );
-    shader.addShader( blinnPhongPath, sivelab::GLSLObject::FRAGMENT_SHADER );
+    //shader.addShader( blinnPhongPath, sivelab::GLSLObject::FRAGMENT_SHADER );
     //shader.addShader( normalPath, sivelab::GLSLObject::FRAGMENT_SHADER );
+    shader.addShader( texturedPhong, sivelab::GLSLObject::FRAGMENT_SHADER );
 
     shader.createProgram();
 
@@ -230,8 +288,43 @@ int main(void)
 
     double timeDiff = 0.0, startFrameTime = 0.0, endFrameTime = 0.0;
     
-    /* Loop until the user closes the window */
+    // Texture mapping 
+    std::string texFilename = std::string(TEXTURE_DIR) + "textureAtlas.png";
+    std::cout << "Reading texture map data from file: " << texFilename << std::endl;
+    png::image<png::rgb_pixel> texPNGImage;
+    texPNGImage.read(texFilename);
 
+    int pngWidth = texPNGImage.get_width();
+    int pngHeight = texPNGImage.get_height();
+
+    std::vector<float> texData(pngHeight * pngWidth * 3);
+
+
+    size_t idx = 0;
+    for (size_t row = 0; row < pngHeight; ++row) {
+        for (size_t col = 0; col < pngWidth; ++col) {
+            png::rgb_pixel pixel = texPNGImage[pngHeight - row - 1][col]; // <-- notice the flip of height!!!
+            texData[idx++] = pixel.red / 255.0f;
+            texData[idx++] = pixel.green / 255.0f;
+            texData[idx++] = pixel.blue / 255.0f;
+        }
+    }
+
+    GLuint texID;
+    glGenTextures(1, &texID);
+    glBindTexture(GL_TEXTURE_2D, texID);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 
+                 pngWidth, pngHeight, 
+                 0, GL_RGB, GL_FLOAT, texData.data());
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    GLuint texUnitID = shader.createUniform("textureMap");
+
+    /* Loop until the user closes the window */
     
     while (!glfwWindowShouldClose(window))
     {
@@ -261,10 +354,13 @@ int main(void)
         glUniform3fv(diffuseComponentID, 1, glm::value_ptr(diffuseComponent));
         glUniform3fv(specCoefID, 1, glm::value_ptr(specCoeff));
         glUniform1f(phongExpID, phongExp);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, texID);
+        glUniform1i(texUnitID, 0);
 
     
-        glBindVertexArray(sphere.VAO);
-        glDrawArrays(GL_TRIANGLES, 0, sphere.vertexCount);
+        glBindVertexArray(VAO);
+        glDrawArrays(GL_TRIANGLES, 0, 12);
         glBindVertexArray(0);
 
         shader.deactivate();

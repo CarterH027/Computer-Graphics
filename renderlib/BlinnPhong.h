@@ -19,5 +19,4 @@ class BlinnPhong : public Shader {
     color specCoefficient;
     color shader_color;
     
-
 };

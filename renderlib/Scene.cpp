@@ -28,21 +28,21 @@ color Scene::computeRayColor(const ray& r, float tmin, float tmax, int depth) co
 
 
 
-    //if (bvhRoot) {
-    //    if (bvhRoot->intersect(r, tmin, local_tmax, closestHit)) {
-    //        hitAnything = true;
-    //    }
-    //}
-    for (const auto &shape: shapes) {
-        HitRecord tempHit;
-        if (shape->intersect(r, tmin, tmax, tempHit)) {
-            if (tempHit.t < closestHit.t) {
-                closestHit = tempHit;
-                hitAnything = true;
-                tmax = tempHit.t;
-            }
+    if (bvhRoot) {
+        if (bvhRoot->intersect(r, tmin, local_tmax, closestHit)) {
+            hitAnything = true;
         }
     }
+    //for (const auto &shape: shapes) {
+    //    HitRecord tempHit;
+    //    if (shape->intersect(r, tmin, tmax, tempHit)) {
+    //        if (tempHit.t < closestHit.t) {
+    //            closestHit = tempHit;
+    //            hitAnything = true;
+    //            tmax = tempHit.t;
+    //        }
+    //    }
+    //}
 
     std::vector<std::shared_ptr<Light>> visible_lights;
 
@@ -59,6 +59,7 @@ color Scene::computeRayColor(const ray& r, float tmin, float tmax, int depth) co
                 } 
             }
         }
+        
         color finalColor = closestHit.shader->rayColor(closestHit, visible_lights, *this, depth);
         return finalColor;
     }    
@@ -76,23 +77,23 @@ color Scene::computeRayColor(const ray& r, float tmin, float tmax, int depth) co
 bool Scene::isShadowed(const ray& r, float tmax) const {
     float tmin = 0.001f; 
     
-    //if (bvhRoot) {
-    //    HitRecord tempHit;
-    //    if (bvhRoot->intersect(r, tmin, tmax, tempHit)) {
-    //        return true;
-    //    }
-    //}
-    for (const auto& shape : shapes){
+    if (bvhRoot) {
         HitRecord tempHit;
-        
-       
-        float local_tmax = tmax; 
-        
-        if (shape->intersect(r, tmin, local_tmax, tempHit)) {
-            
-            return true; 
+        if (bvhRoot->intersect(r, tmin, tmax, tempHit)) {
+            return true;
         }
     }
+    //for (const auto& shape : shapes){
+    //    HitRecord tempHit;
+    //    
+    //   
+    //    float local_tmax = tmax; 
+    //    
+    //    if (shape->intersect(r, tmin, local_tmax, tempHit)) {
+    //        
+    //        return true; 
+    //    }
+    //}
     return false; 
 }
 

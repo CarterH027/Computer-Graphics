@@ -68,7 +68,7 @@ int main(void)
 
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
-    glClearColor(0.0f, 0.0f, 0.0f, 1);
+    glClearColor(0.5f, 0.0f, 0.0f, 1);
 
     int fb_width, fb_height;
     glfwGetFramebufferSize(window, &fb_width, &fb_height);
@@ -188,6 +188,7 @@ int main(void)
     glm::vec3 diffuseComponent(1.0f, 0.0f, 0.0f);
     glm::vec3 specCoeff(1.0f, 1.0f, 1.0f);
     glm::float32 phongExp(64.0f);
+    float gammaValue = 2.2f;
 
     //Mesh sphere = createSphere(1.0f, 0);
 
@@ -323,6 +324,73 @@ int main(void)
     glBindTexture(GL_TEXTURE_2D, 0);
 
     GLuint texUnitID = shader.createUniform("textureMap");
+    
+    // ===================
+    // Texture FBO (CLASS)
+    // ===================
+    GLuint fboID, fboTextureID, fboRBOID;
+
+    glGenFramebuffers(1, &fboID);
+    glBindFramebuffer(GL_FRAMEBUFFER, fboID);
+
+    glGenTextures(1, &fboTextureID);
+    glBindTexture(GL_TEXTURE_2D, fboTextureID);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, fb_width, fb_height, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, fboTextureID, 0);
+
+    glGenRenderbuffers(1, &fboRBOID);
+    glBindRenderbuffer(GL_RENDERBUFFER, fboRBOID);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, fb_width, fb_height);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, fboRBOID);
+
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+    std::cerr << "Framebuffer is not complete!" << std::endl;
+    exit(EXIT_FAILURE);
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+
+    // ===== Screen Quad ===== //
+    GLuint screenQuadVBO, screenQuadVAO;
+  
+    // Screen quad vertices: (position xy, texcoord xy)
+    std::vector<float> screenQuadVertices = {
+      // positions        // texCoords
+      -1.0f,  1.0f,        0.0f, 1.0f,  // Top Left (V0)
+      -1.0f, -1.0f,        0.0f, 0.0f,  // Bottom Left (V1)
+      1.0f,  1.0f,        1.0f, 1.0f,  // Top Right (V2)
+      1.0f, -1.0f,        1.0f, 0.0f   // Bottom Right (V3)
+    };
+
+    glGenBuffers(1, &screenQuadVBO);
+    glBindBuffer(GL_ARRAY_BUFFER, screenQuadVBO);
+    glBufferData(GL_ARRAY_BUFFER, screenQuadVertices.size() * sizeof(float), screenQuadVertices.data(), GL_STATIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    glGenVertexArrays(1, &screenQuadVAO);
+    glBindVertexArray(screenQuadVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, screenQuadVBO);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (const GLvoid *)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (const GLvoid *)(2 * sizeof(float)));
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    
+    
+    // ===== Class Gamma Shader ===== //
+    sivelab::GLSLObject gammaShader;
+    gammaShader.addShader(std::string(SHADER_DIR) + "vertexShader_screenQuad.glsl", sivelab::GLSLObject::VERTEX_SHADER);
+    gammaShader.addShader(std::string(SHADER_DIR) + "fragmentShader_gammaCorrection.glsl", sivelab::GLSLObject::FRAGMENT_SHADER);
+    gammaShader.createProgram();
+
+    GLuint gammaTextureID = gammaShader.createUniform("fboTexture");
+    GLuint gammaGammaID = gammaShader.createUniform("gamma");
+
 
     /* Loop until the user closes the window */
     
@@ -331,6 +399,11 @@ int main(void)
         endFrameTime = glfwGetTime();
         timeDiff = endFrameTime - startFrameTime;
         startFrameTime = glfwGetTime();
+
+        // ===== More class stuff ==== //
+        glEnable(GL_DEPTH_TEST);
+        glBindFramebuffer(GL_FRAMEBUFFER, fboID);
+        glViewport(0, 0, fb_width, fb_height);
 
         // Clear the window's buffer (or clear the screen to our
         // background color)
@@ -364,6 +437,29 @@ int main(void)
         glBindVertexArray(0);
 
         shader.deactivate();
+
+        // ==== Pass 2 Class stuff ==== //
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);  // Bind default framebuffer (back buffer)
+        glViewport(0, 0, fb_width, fb_height);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        glDisable(GL_DEPTH_TEST);
+        
+        gammaShader.activate();
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, fboTextureID);
+        glUniform1i(gammaTextureID, 0);
+
+        glUniform1f(gammaGammaID, gammaValue);
+
+        glBindVertexArray(screenQuadVAO);
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+        glBindVertexArray(0);
+        
+        glBindTexture(GL_TEXTURE_2D, 0);
+
+        gammaShader.deactivate();
 
         // Swap the front and back buffers
         glfwSwapBuffers(window);

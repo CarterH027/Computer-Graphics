@@ -22,6 +22,7 @@ add_library(renderlib
     SceneParser_JSON.h SceneParser_JSON.cpp
     BoundingBox.h BoundingBox.cpp
     bvhNode.h bvhNode.cpp
+    ColoredMirror.h ColoredMirror.cpp
 )
 
 target_include_directories(renderlib PRIVATE
@@ -50,6 +51,19 @@ target_link_libraries(mainCode
         renderlib 
         PNG::PNG
         ZLIB::ZLIB
+        OpenMP::OpenMP_CXX
+        nlohmann_json::nlohmann_json
+)
+
+add_executable(renderTests
+    renderTests.cpp
+)
+
+target_link_libraries(renderTests
+    PRIVATE
+        renderlib
+        PNG::PNG
+        ZLIB::ZLIB    
         OpenMP::OpenMP_CXX
         nlohmann_json::nlohmann_json
 )

@@ -5,8 +5,6 @@
 
 color BlinnPhong::rayColor(HitRecord& hit, const std::vector<std::shared_ptr<Light>>& lights, const Scene& scene, int depth) const {
     
-
-    
     color finalColor = color(0,0,0);
     for(const auto& light : lights){
         color lambertianComponent = Lambertian(shader_color).rayColor(hit, light);

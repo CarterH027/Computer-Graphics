@@ -15,6 +15,7 @@
 #include "Functions.h"
 #include "Mirror.h"
 #include "ColoredMirror.h"
+#include "Dielectric.h"
 
 #include <memory>
 #include <limits>
@@ -34,15 +35,6 @@ int main(int argc, char** argv) {
     std::shared_ptr<Camera> cam = std::make_shared<PerspectiveCamera>(cam_origin, cam_viewdir, camera_focalLength, imagePlane_width, imagePlane_height);
 
     int depth = 4;
-    //Colors for sky background gradient
-    color bg1 = color(1.0,1.0,1.0);
-    color bg2 = color(0.5,0.7,1.0);
-
-    //textures
-    auto lambertian = std::make_shared<Lambertian>();
-    auto glossy = std::make_shared<BlinnPhong>(200);
-    auto satin = std::make_shared<BlinnPhong>(16);
-    auto mirror = std::make_shared<Mirror>();
 
 
     Scene scene;
@@ -73,13 +65,44 @@ int main(int argc, char** argv) {
 
         // --- Lights --- //
         scene.addLight(
-            std::make_shared<PointLight>(vec3(0.0, 4.0, 0), color(1.0,1.0,1.0))
+            std::make_shared<PointLight>(vec3(0.0, 4.0, 0), color(0.85, 0.85, 0.85))
         );
 
         //scene initialization (AFTER SHAPES, LIGHTS, TEXTURES)
         scene.buildBVH();
 
         file_name = "renderTest_1.png";
+    }
+
+    // |=========================================================|
+
+    // Second scene: Dielectric sphere with 'glass' property
+    if (scene_num == "2") {
+        //scene textures
+        auto glass = std::make_shared<Dielectric>();
+        auto floor = std::make_shared<Lambertian>(color(0.25, 0.25, 0.25));
+
+        // --- Shapes --- //
+        scene.addShape(
+            std::make_shared<Sphere>(
+                vec3(0.0f, 0.5f, -7.0f), 1, glass
+            )
+        );
+        
+        scene.addShape(
+            std::make_shared<Sphere>(
+                vec3(0, -100.5, -1.0), 100, floor
+            )
+        );
+
+        // --- Lights --- //
+        scene.addLight(
+            std::make_shared<PointLight>(vec3(-3.0f, 5.0f, -6.0f), color(0.85, 0.85, 0.85))
+        );
+
+        scene.buildBVH();
+
+        file_name = "renderTest_2.png";
     }
 
     //end of variables to play with

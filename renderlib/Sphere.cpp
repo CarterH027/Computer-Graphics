@@ -29,6 +29,8 @@ bool Sphere::intersect(const ray& r, float tmin, float& tmax, HitRecord& hit) {
         hit.normal = (hit.point - center) / radius;
         hit.shader = shader.get();
         hit.r = r;
+        vec3 outward_normal = (hit.point - center) / radius;
+        hit.set_face_normal(r, outward_normal);
         return true;
     }
 
@@ -40,6 +42,8 @@ bool Sphere::intersect(const ray& r, float tmin, float& tmax, HitRecord& hit) {
         hit.normal = (hit.point - center) / radius;
         hit.shader = shader.get();
         hit.r = r;
+        vec3 outward_normal = (hit.point - center) / radius;
+        hit.set_face_normal(r, outward_normal);
         return true;
     }
 

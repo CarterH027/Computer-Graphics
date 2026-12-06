@@ -23,6 +23,7 @@ add_library(renderlib
     BoundingBox.h BoundingBox.cpp
     bvhNode.h bvhNode.cpp
     ColoredMirror.h ColoredMirror.cpp
+    Dielectric.h Dielectric.cpp
 )
 
 target_include_directories(renderlib PRIVATE

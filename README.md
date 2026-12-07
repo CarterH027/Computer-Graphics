@@ -6,7 +6,7 @@ To render scenes for gold level renderer follow all below steps and run the foll
 
 Where 'n' is the number correlating to the rendered scene {1, 2, 3, 4}
 
-Thins added for gold level renderer:
+Things added for gold level renderer:
 
 - Colored mirrors
 - Planes

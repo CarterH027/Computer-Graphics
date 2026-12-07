@@ -1,3 +1,13 @@
+**|== IMPORTANT ==|** 
+
+To render scenes for gold level renderer follow all below steps and run the following:
+
+./renderlib/Debug/renderTests n
+
+Where 'n' is the number correlating to the rendered scene {1, 2, 3, 4}
+
+**|=========================================================|**
+
 In order to compile and run this code, you must use CMake, and build the project
 with the default presets. It will also require the VCPKG default CMake build. 
 

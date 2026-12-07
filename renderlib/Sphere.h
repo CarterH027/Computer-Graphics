@@ -16,7 +16,7 @@ class Sphere : public Shape {
     const BoundingBox& getBox() override;
 
     vec3 centroid() {return center;}
-    
+
     private:
     void computeBox() {
         point3 min_corner = center - vec3(radius, radius, radius);

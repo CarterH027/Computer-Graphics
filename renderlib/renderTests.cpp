@@ -17,6 +17,7 @@
 #include "ColoredMirror.h"
 #include "Dielectric.h"
 #include "Cube.h"
+#include "Plane.h"
 
 #include <memory>
 #include <limits>
@@ -62,7 +63,7 @@ int main(int argc, char** argv) {
         
         scene.addShape(
             std::make_shared<Triangle>(
-                vec3(-2.5f, 0.0f, -5.5f), vec3(-1.0f, 0.0f, -5.5f), vec3(-1.75f, 1.5f, -4.0f), blueMirror 
+                vec3(-2.5f, 0.0f, -5.5f), vec3(-1.0f, 0.0f, -5.5f), vec3(-1.75f, 1.5f, -5.5f), blueMirror 
             )
         );
 
@@ -73,8 +74,8 @@ int main(int argc, char** argv) {
         );
 
         scene.addShape(
-            std::make_shared<Sphere>(
-                vec3(0, -100.5, -1.0), 100, floor
+            std::make_shared<Plane>(
+                vec3(-20.0f, -1.0f, 10.0f), vec3(40.0f, 0.0f, 0.0f), vec3(0.0f, 0.0f, -40.0f), floor
             )
         );
 
@@ -97,6 +98,7 @@ int main(int argc, char** argv) {
         //scene textures
         auto glass = std::make_shared<Dielectric>();
         auto floor = std::make_shared<BlinnPhong>(4.0f, color(0.75, 0.75, 0.75), color(0.25, 0.25, 0.25));
+        auto greenMirror = std::make_shared<ColoredMirror>(64, color(0.2f, 1.0f, 0.2f), 0.1);
 
         // --- Shapes --- //
         scene.addShape(
@@ -106,8 +108,8 @@ int main(int argc, char** argv) {
         );
         
         scene.addShape(
-            std::make_shared<Sphere>(
-                vec3(0, -100.5, -1.0), 100, floor
+            std::make_shared<Plane>(
+                vec3(-20.0f, -1.0f, 10.0f), vec3(40.0f, 0.0f, 0.0f), vec3(0.0f, 0.0f, -40.0f), floor
             )
         );
 

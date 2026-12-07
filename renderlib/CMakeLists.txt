@@ -25,6 +25,7 @@ add_library(renderlib
     ColoredMirror.h ColoredMirror.cpp
     Dielectric.h Dielectric.cpp
     Cube.h Cube.cpp
+    Plane.h Plane.cpp
 )
 
 target_include_directories(renderlib PRIVATE

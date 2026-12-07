@@ -9,9 +9,9 @@
 class Triangle : public Shape {
 
     public:
-    Triangle(): point_a(vec3(0,0,0)), point_b(vec3(1,0,0)), point_c(vec3(0,1,0)), shader(std::make_shared<NormalShader>()) {}
-    Triangle(const vec3& a, const vec3& b, const vec3& c) : point_a(a), point_b(b), point_c(c), shader(std::make_shared<NormalShader>()) {}
-    Triangle(const vec3& a, const vec3& b, const vec3& c, std::shared_ptr<Shader> shader) : point_a(a), point_b(b), point_c(c), shader(shader) {}
+    Triangle(): point_a(vec3(0,0,0)), point_b(vec3(1,0,0)), point_c(vec3(0,1,0)), shader(std::make_shared<NormalShader>()) {computeBox();}
+    Triangle(const vec3& a, const vec3& b, const vec3& c) : point_a(a), point_b(b), point_c(c), shader(std::make_shared<NormalShader>()) {computeBox();}
+    Triangle(const vec3& a, const vec3& b, const vec3& c, std::shared_ptr<Shader> shader) : point_a(a), point_b(b), point_c(c), shader(shader) {computeBox();}
 
     bool intersect(const ray& r, float tmin, float& tmax, HitRecord& hit) override;
     const BoundingBox& getBox() override;

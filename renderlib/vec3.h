@@ -68,6 +68,13 @@ class vec3 {
         return t * v;
     }
 
+    inline vec3 operator*(const vec3& v, const vec3& u){
+        double rx = v.x() * u.x();
+        double ry = v.y() * u.y();
+        double rz = v.z() * u.z();
+        return vec3(rx, ry, rz);
+    }
+
     inline vec3 operator/(const vec3& v, double t) {
         return (1/t) * v;
     }

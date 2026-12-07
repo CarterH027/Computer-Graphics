@@ -16,6 +16,7 @@
 #include "Mirror.h"
 #include "ColoredMirror.h"
 #include "Dielectric.h"
+#include "Cube.h"
 
 #include <memory>
 #include <limits>
@@ -24,8 +25,8 @@
 
 int main(int argc, char** argv) {
 
-    int fb_height = 500;
-    int fb_width = 500;
+    int fb_height = 750;
+    int fb_width = 750;
     point3 cam_origin = point3(0.0, 2.0, 0.0);
     vec3 cam_viewdir = vec3(0.0, -0.3, -1.0);
     double camera_focalLength = 1.0;
@@ -35,6 +36,7 @@ int main(int argc, char** argv) {
     std::shared_ptr<Camera> cam = std::make_shared<PerspectiveCamera>(cam_origin, cam_viewdir, camera_focalLength, imagePlane_width, imagePlane_height);
 
     int depth = 4;
+    int rpp_Nsquare = 4;
 
 
     Scene scene;
@@ -43,16 +45,30 @@ int main(int argc, char** argv) {
     std::string scene_num = argv[1];
     std::string file_name;
 
-    // First scene, simple colored mirror sphere and cube
+    // First scene, simple colored mirror sphere and cube and triangle
     if (scene_num == "1") {
         //scene textures
         auto redMirror = std::make_shared<ColoredMirror>(32, color(1.0, 0.2, 0.2), 0.1);
         auto floor = std::make_shared<Lambertian>(color(0.25, 0.25, 0.25));
+        auto blueMirror = std::make_shared<ColoredMirror>(128, color(0.2f, 0.2f, 1.0f), 0.1);
+        auto greenMirror = std::make_shared<ColoredMirror>(64, color(0.2f, 1.0f, 0.2f), 0.1);
 
         // --- Shapes --- //
         scene.addShape(
             std::make_shared<Sphere>(
                 vec3(0.0f, 0.5f, -7.0f), 1, redMirror
+            )
+        );
+        
+        scene.addShape(
+            std::make_shared<Triangle>(
+                vec3(-2.5f, 0.0f, -5.5f), vec3(-1.0f, 0.0f, -5.5f), vec3(-1.75f, 1.5f, -4.0f), blueMirror 
+            )
+        );
+
+        scene.addShape(
+            std::make_shared<Cube>(
+                vec3(1.0f, 0.0f, -10.5f), vec3(3.0f, 2.0f, -8.5f), greenMirror
             )
         );
 
@@ -80,7 +96,7 @@ int main(int argc, char** argv) {
     if (scene_num == "2") {
         //scene textures
         auto glass = std::make_shared<Dielectric>();
-        auto floor = std::make_shared<Lambertian>(color(0.25, 0.25, 0.25));
+        auto floor = std::make_shared<BlinnPhong>(4.0f, color(0.75, 0.75, 0.75), color(0.25, 0.25, 0.25));
 
         // --- Shapes --- //
         scene.addShape(
@@ -100,7 +116,13 @@ int main(int argc, char** argv) {
             std::make_shared<PointLight>(vec3(-3.0f, 5.0f, -6.0f), color(0.85, 0.85, 0.85))
         );
 
+        scene.addLight(
+            std::make_shared<PointLight>(vec3(3.5f, 4.0f, -5.75f), color (0.5, 0.8, 0.2))
+        );
+
         scene.buildBVH();
+
+        rpp_Nsquare = 8;
 
         file_name = "renderTest_2.png";
     }
@@ -108,8 +130,7 @@ int main(int argc, char** argv) {
     //end of variables to play with
 
     float inf = std::numeric_limits<float>::max();
-    int rpp_Nsquare = 4;
-    
+        
      for (int x = 0; x < fb_width; ++x){
         for(int y = 0; y < fb_height; ++y){
             color c = color(0.0,0.0,0.0);
@@ -134,5 +155,7 @@ int main(int argc, char** argv) {
 
     fb.exportToPNG(file_name);
 
+    std::cout << "Successfully output rendered png to " << file_name << std::endl;
+    
     return 0;
 }

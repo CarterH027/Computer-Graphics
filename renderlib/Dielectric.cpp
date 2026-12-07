@@ -2,6 +2,7 @@
 
 
 color Dielectric::rayColor(HitRecord& hit, const std::vector<std::shared_ptr<Light>>& lights, const Scene& scene, int depth) const {
+    
     double ri = hit.front_face ? (1.0/refraction_index) : refraction_index;
 
     vec3 unit_direction = unit_vector(hit.r.direction());
@@ -24,7 +25,7 @@ color Dielectric::rayColor(HitRecord& hit, const std::vector<std::shared_ptr<Lig
 
     ray refraction_ray = ray(hit.point, direction);
 
-    color refracted_color = scene.computeRayColor(refraction_ray, 0.001, inf, depth - 1);
+    color refracted_color = scene.computeRayColor(refraction_ray, 0.001, inf, depth - 1) * attenuation;
 
     return refracted_color;
 }

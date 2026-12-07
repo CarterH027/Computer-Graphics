@@ -24,6 +24,7 @@ add_library(renderlib
     bvhNode.h bvhNode.cpp
     ColoredMirror.h ColoredMirror.cpp
     Dielectric.h Dielectric.cpp
+    Cube.h Cube.cpp
 )
 
 target_include_directories(renderlib PRIVATE

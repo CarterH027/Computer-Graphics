@@ -62,6 +62,7 @@ bool Triangle::intersect(const ray& r, float tmin, float& tmax, HitRecord& hit) 
     hit.normal = unit_vector(cross(edge1, edge2));
     hit.shader = shader.get();
     hit.r = r;
+    hit.set_face_normal(r, hit.normal);
    
 
     return true;

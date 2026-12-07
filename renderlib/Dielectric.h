@@ -12,13 +12,15 @@
 class Dielectric : public Shader { 
     public:
     // default to ~glass refraction index
-    Dielectric() : refraction_index(1.5) {}
-    Dielectric(double refraction_index) : refraction_index(refraction_index) {}
+    Dielectric() : refraction_index(1.5), attenuation(1.0f, 1.0f, 1.0f) {}
+    Dielectric(double refraction_index) : refraction_index(refraction_index), attenuation(1.0f, 1.0f, 1.0f) {}
+    Dielectric(double refraction_index, color attenuation): refraction_index(refraction_index), attenuation(attenuation) {}
 
     color rayColor(HitRecord& h, const std::vector<std::shared_ptr<Light>>& lights, const Scene& scene, int depth) const override;
 
     private:
     double refraction_index;
+    color attenuation;
     float inf = std::numeric_limits<float>::max();
 
 

@@ -20,7 +20,7 @@ void Scene::buildBVH() {
 }
 
 color Scene::computeRayColor(const ray& r, float tmin, float tmax, int depth) const {
-    if (depth <= 0) return color(0,0.09,0);
+    if (depth <= 0) return color(0,0.0,0);
     HitRecord closestHit;
     closestHit.t = tmax;
     float local_tmax = tmax;

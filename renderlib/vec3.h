@@ -1,6 +1,8 @@
 #ifndef VEC3_H
 #define VEC3_H
 
+#include "Functions.h"
+
 #include <cmath>
 #include <iostream>
 
@@ -43,6 +45,19 @@ class vec3 {
 
     double length_squared() const {
         return e[0]*e[0] + e[1]*e[1] + e[2]*e[2];
+    }
+
+    static vec3 random() { 
+        return vec3(randomDouble(), randomDouble(), randomDouble());
+    }
+
+    static vec3 random(double min, double max) {
+        return vec3(randomDouble(min, max), randomDouble(min, max), randomDouble(min, max));
+    }
+
+    bool nearZero() const {
+        auto s = 0.00008;
+        return (std::fabs(e[0]) < s) && (std::fabs(e[1]) < s) && (std::fabs(e[2]) < s);
     }
 };
 
@@ -93,6 +108,16 @@ class vec3 {
 
     inline vec3 unit_vector(const vec3& v) {
         return v / v.length();
+    }
+
+    inline vec3 random_unit_vector() {
+        while (true) {
+                auto p = vec3::random(-1,1);
+                auto lensq = p.length_squared();
+                if (lensq <= 1) {
+                    return p / sqrt(lensq);
+                }
+        }
     }
 
 #endif

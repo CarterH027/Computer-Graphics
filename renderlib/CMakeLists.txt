@@ -26,6 +26,7 @@ add_library(renderlib
     Dielectric.h Dielectric.cpp
     Cube.h Cube.cpp
     Plane.h Plane.cpp
+    Diffuse.h Diffuse.cpp
 )
 
 target_include_directories(renderlib PRIVATE

@@ -18,6 +18,7 @@
 #include "Dielectric.h"
 #include "Cube.h"
 #include "Plane.h"
+#include "Diffuse.h"
 
 #include <memory>
 #include <limits>
@@ -97,7 +98,7 @@ int main(int argc, char** argv) {
     if (scene_num == "2") {
         //scene textures
         auto glass = std::make_shared<Dielectric>();
-        auto floor = std::make_shared<BlinnPhong>(4.0f, color(0.75, 0.75, 0.75), color(0.25, 0.25, 0.25));
+        auto floor = std::make_shared<Diffuse>(color(0.75, 0.75, 0.75));
         auto greenMirror = std::make_shared<ColoredMirror>(64, color(0.2f, 1.0f, 0.2f), 0.1);
 
         // --- Shapes --- //
@@ -127,6 +128,72 @@ int main(int argc, char** argv) {
         rpp_Nsquare = 8;
 
         file_name = "renderTest_2.png";
+    }
+
+    // |======================================================|
+
+    // Glass sphere with more shapes
+    if (scene_num == "3") {
+        auto glass = std::make_shared<Dielectric>();
+        auto floor = std::make_shared<Diffuse>(color(0.25, 0.25, 0.25));
+        auto redDiff = std::make_shared<Diffuse>(color(1.0, 0.2, 0.2));
+        auto blueDiff = std::make_shared<Diffuse>(color(0.2, 0.2, 1.0));
+        auto greenDiff = std::make_shared<Diffuse>(color(0.2, 1.0, 0.2));
+
+
+        scene.addShape(
+            std::make_shared<Plane>(
+                vec3(-20.0f, -1.0f, 10.0f), vec3(40.0f, 0.0f, 0.0f), vec3(0.0f, 0.0f, -40.0f), floor
+            )
+        );
+
+        scene.addShape(
+            std::make_shared<Sphere>(
+                vec3(0.0f, 0.5f, -7.0f), 1, glass
+            )
+        );
+
+        scene.addShape(
+            std::make_shared<Sphere>(
+                vec3(-1.5f, -0.5f, -5.0f), 0.5, redDiff
+            )
+        );
+
+        scene.addShape(
+            std::make_shared<Sphere>(
+                vec3(2.0f, 0.0f, -7.75f), 0.75, blueDiff
+            )
+        );
+
+        scene.addShape(
+            std::make_shared<Sphere>(
+                vec3(0.5f, 2.5f, -6.0f), 1.25, greenDiff
+            )
+        );
+
+        scene.addShape(
+            std::make_shared<Cube>(
+                vec3(1.0f, 0.0f, -10.5f), vec3(3.0f, 2.0f, -8.5f), redDiff
+            )
+        );
+
+        scene.addShape(
+            std::make_shared<Cube>(
+                vec3(-2.0f, 2.0f, -9.5f), vec3(-1.0f, 3.0f, -8.5f), blueDiff
+            )
+        );
+         
+        scene.addShape(
+            std::make_shared<Cube>(
+                vec3(-3.5f, 5.0f, -1.5f), vec3(-3.0f, 5.5f, -0.5f), greenDiff
+            )
+        );
+
+        scene.buildBVH();
+
+        rpp_Nsquare = 10;
+
+        file_name = "renderTest_3.png";
     }
 
     //end of variables to play with

@@ -19,6 +19,7 @@
 #include "Cube.h"
 #include "Plane.h"
 #include "Diffuse.h"
+#include "NoisyShader.h"
 
 #include <memory>
 #include <limits>
@@ -195,6 +196,42 @@ int main(int argc, char** argv) {
 
         file_name = "renderTest_3.png";
     }
+
+    if (scene_num == "4") {
+        PerlinNoise noise(4);
+
+        auto waterBase = std::make_shared<Dielectric>(1.33);
+        auto water = std::make_shared<NoisyShader>(waterBase, noise, 1.5, 0.004, 1, 4);
+        auto floor = std::make_shared<Diffuse>(color(0.48, 0.43, 0.365));
+        auto blueDiff = std::make_shared<Diffuse>(color(0.2, 0.2, 1.0));
+
+        scene.addShape(
+            std::make_shared<Plane>(
+                vec3(-20.0f, -3.0f, 10.0f), vec3(40.0f, 0.0f, 0.0f), vec3(0.0f, 0.0f, -40.0f), floor
+            )
+        );
+
+        scene.addShape(
+            std::make_shared<Plane>(
+                vec3(-20.0f, -1.0f, 10.0f), vec3(40.0f, 0.0f, 0.0f), vec3(0.0f, 0.0f, -40.0f), water
+            )
+        );
+
+        scene.addShape(
+            std::make_shared<Sphere>(
+                vec3(2.0f, 0.0f, -7.75f), 0.75, blueDiff
+            )
+        );
+
+        scene.buildBVH();
+
+        rpp_Nsquare = 4;
+
+        file_name = "renderTest_4.png";
+    }
+
+
+
 
     //end of variables to play with
 

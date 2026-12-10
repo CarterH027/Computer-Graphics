@@ -27,6 +27,8 @@ add_library(renderlib
     Cube.h Cube.cpp
     Plane.h Plane.cpp
     Diffuse.h Diffuse.cpp
+    Perlin.h
+    NoisyShader.h NoisyShader.cpp
 )
 
 target_include_directories(renderlib PRIVATE

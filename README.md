@@ -13,6 +13,8 @@ Things added for gold level renderer:
 - Cubes
 - Dielectric Shader
 - Diffuse Shader
+- Perlin Noise
+- Fractal Brownian Motion
 
 **|=========================================================|**
 

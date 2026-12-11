@@ -200,7 +200,7 @@ int main(int argc, char** argv) {
     if (scene_num == "4") {
         PerlinNoise noise(4);
 
-        auto waterBase = std::make_shared<Dielectric>(1.33);
+        auto waterBase = std::make_shared<Dielectric>(1.33, color(0.87, 0.95, 0.99));
         auto water = std::make_shared<NoisyShader>(waterBase, noise, 1.5, 0.004, 1, 4);
         auto floor = std::make_shared<Diffuse>(color(0.48, 0.43, 0.365));
         auto blueDiff = std::make_shared<Diffuse>(color(0.2, 0.2, 1.0));
@@ -225,7 +225,7 @@ int main(int argc, char** argv) {
 
         scene.buildBVH();
 
-        rpp_Nsquare = 4;
+        rpp_Nsquare = 8;
 
         file_name = "renderTest_4.png";
     }

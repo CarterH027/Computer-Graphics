@@ -84,7 +84,8 @@ class PerlinNoise {
     // A function to apply the noise to the hit record variables
     void applyNoise(HitRecord& hit, double scale, double strength, double H, int octaves) const {
         double eps = 0.001;
-        
+        vec3 scaledPoint = hit.point * scale;
+
         double dx = fractalBrownianMotion(hit.point + vec3(eps, 0, 0), H, octaves) - fractalBrownianMotion(hit.point - vec3(eps, 0, 0), H, octaves);
         double dy = fractalBrownianMotion(hit.point + vec3(0, eps, 0), H, octaves) - fractalBrownianMotion(hit.point - vec3(0, eps, 0), H, octaves);
         double dz = fractalBrownianMotion(hit.point + vec3(0, 0, eps), H, octaves) - fractalBrownianMotion(hit.point - vec3(0, 0, eps), H, octaves);
@@ -94,6 +95,9 @@ class PerlinNoise {
         vec3 surfaceGradient = gradient - hit.normal * dot(gradient, hit.normal);
         vec3 alteredNormal = unit_vector(hit.normal - surfaceGradient * strength);
 
+        double height = fractalBrownianMotion(scaledPoint, H, octaves);
+        
+        hit.point += hit.normal * (height * strength);
         hit.normal = alteredNormal;
     }
 
